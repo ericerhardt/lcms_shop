@@ -179,7 +179,7 @@ new #[Title('Item')] class extends Component {
         <div class="space-y-4">
             <flux:heading>{{ __('Packaging & pricing') }}</flux:heading>
             <div class="grid gap-4 sm:grid-cols-2">
-                <flux:select wire:model="packaging_type" :label="__('Packaging type')">
+                <flux:select wire:model="packaging_type" :label="__('Packaging type')" :description="__('How the product is packaged')">
                     @foreach (\App\Enums\PackagingType::options() as $value => $label)
                         <flux:select.option :value="$value">{{ $label }}</flux:select.option>
                     @endforeach
