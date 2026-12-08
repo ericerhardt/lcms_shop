@@ -184,7 +184,7 @@ new #[Title('Item')] class extends Component {
                         <flux:select.option :value="$value">{{ $label }}</flux:select.option>
                     @endforeach
                 </flux:select>
-                <flux:input wire:model="label_format" :label="__('Label format')" :description="__('e.g. 1&quot; Core, 3&quot; Core, Fan Fold')" />
+                <flux:input wire:model="label_format" :label="__('Label format')" description='e.g. 1" Core, 3" Core, Fan Fold' />
                 <flux:input wire:model="quantity_per_package" type="number" min="1" :label="__('Quantity per package')" required />
                 <flux:input wire:model="price" type="number" step="0.01" min="0" :label="__('Price per package (USD)')" required />
                 <flux:input wire:model="stock_quantity" type="number" min="0" :label="__('Packages in stock')" required />
