@@ -25,6 +25,11 @@
 
             <flux:spacer />
 
+            <a href="tel:+18176637540" class="inline-flex items-center gap-1.5 rounded-lg bg-green-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-700 transition max-sm:hidden">
+                <flux:icon.phone class="size-4" />
+                (817) 663-7540
+            </a>
+
             <livewire:cart-badge />
 
             @auth
@@ -58,7 +63,7 @@
         <footer class="border-t border-zinc-200 py-8 dark:border-zinc-700">
             <div class="mx-auto flex max-w-7xl flex-col gap-2 px-6 text-sm text-zinc-500 sm:flex-row sm:items-center sm:justify-between lg:px-8">
                 <span>&copy; {{ now()->year }} LCM Solutions | B2B Retail Site</span>
-                <span>{{ __('Guest checkout available — no account required.') }}</span>
+                <span>{{ __('Got Questions? Call') }} <a href="tel:+18176637540" class="underline hover:text-zinc-700 dark:hover:text-zinc-300">(817) 663-7540</a>.</span>
             </div>
         </footer>
 
