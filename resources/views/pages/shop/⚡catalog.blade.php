@@ -22,12 +22,20 @@ new #[Title('Bulk labels for package printing')] #[Layout('layouts::shop')] clas
     #[Url]
     public string $packaging = '';
 
+    #[Url(as: 'format')]
+    public string $labelFormat = '';
+
     public function updatedSearch(): void
     {
         $this->resetPage();
     }
 
     public function updatedPackaging(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatedLabelFormat(): void
     {
         $this->resetPage();
     }
@@ -44,6 +52,7 @@ new #[Title('Bulk labels for package printing')] #[Layout('layouts::shop')] clas
             ->active()
             ->with('customFields')
             ->when($this->packaging !== '', fn ($query) => $query->where('packaging_type', $this->packaging))
+            ->when($this->labelFormat !== '', fn ($query) => $query->where('label_format', $this->labelFormat))
             ->when(trim($this->search) !== '', fn ($query) => $query->where(function ($query) use ($term) {
                 $query->whereRaw('lower(sku) like ?', [$term])
                     ->orWhereRaw('lower(name) like ?', [$term])
@@ -63,6 +72,21 @@ new #[Title('Bulk labels for package printing')] #[Layout('layouts::shop')] clas
         $inUse = Product::query()->active()->distinct()->pluck('packaging_type')->map->value->all();
 
         return collect(PackagingType::options())->only($inUse)->all();
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    #[Computed]
+    public function labelFormatOptions(): array
+    {
+        return Product::query()
+            ->active()
+            ->whereNotNull('label_format')
+            ->distinct()
+            ->orderBy('label_format')
+            ->pluck('label_format')
+            ->all();
     }
 
     public function addToCart(int $productId, Cart $cart): void
@@ -145,6 +169,14 @@ new #[Title('Bulk labels for package printing')] #[Layout('layouts::shop')] clas
                         <flux:select.option :value="$value">{{ $label }}</flux:select.option>
                     @endforeach
                 </flux:select>
+                @if (count($this->labelFormatOptions))
+                    <flux:select wire:model.live="labelFormat" class="sm:w-52">
+                        <flux:select.option value="">{{ __('All label formats') }}</flux:select.option>
+                        @foreach ($this->labelFormatOptions as $format)
+                            <flux:select.option :value="$format">{{ $format }}</flux:select.option>
+                        @endforeach
+                    </flux:select>
+                @endif
             </div>
         </div>
 
@@ -152,7 +184,7 @@ new #[Title('Bulk labels for package printing')] #[Layout('layouts::shop')] clas
             <div class="mt-10 rounded-xl border border-dashed border-zinc-300 p-12 text-center dark:border-zinc-600">
                 <flux:icon.archive-box class="mx-auto size-8 text-zinc-400" />
                 <flux:heading class="mt-3">{{ __('No items found') }}</flux:heading>
-                <flux:text class="mt-1">{{ __('Try a different search or clear the packaging filter.') }}</flux:text>
+                <flux:text class="mt-1">{{ __('Try a different search or clear the filters.') }}</flux:text>
             </div>
         @else
             <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -172,6 +204,9 @@ new #[Title('Bulk labels for package printing')] #[Layout('layouts::shop')] clas
 
                             <div class="flex flex-wrap gap-1">
                                 <flux:badge size="sm">{{ $product->packageLabel() }}</flux:badge>
+                                @if ($product->label_format)
+                                    <flux:badge size="sm" color="sky">{{ $product->label_format }}</flux:badge>
+                                @endif
                                 @foreach ($product->customFields->filter(fn ($field) => filled($field->pivot->value))->take(2) as $field)
                                     <flux:badge size="sm" color="zinc">{{ $field->name }}: {{ $field->pivot->value }}</flux:badge>
                                 @endforeach

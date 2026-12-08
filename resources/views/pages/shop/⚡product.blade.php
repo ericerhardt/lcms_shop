@@ -77,6 +77,12 @@ new #[Layout('layouts::shop')] class extends Component {
                     <dt class="text-zinc-500">{{ __('Quantity per package') }}</dt>
                     <dd class="font-medium">{{ number_format($product->quantity_per_package) }}</dd>
                 </div>
+                @if ($product->label_format)
+                    <div class="flex justify-between px-4 py-2.5">
+                        <dt class="text-zinc-500">{{ __('Label format') }}</dt>
+                        <dd class="font-medium">{{ $product->label_format }}</dd>
+                    </div>
+                @endif
                 @foreach ($product->customFields->filter(fn ($field) => filled($field->pivot->value)) as $field)
                     <div class="flex justify-between px-4 py-2.5">
                         <dt class="text-zinc-500">{{ $field->name }}</dt>

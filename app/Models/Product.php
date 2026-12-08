@@ -21,10 +21,11 @@ use Illuminate\Support\Number;
  * @property int $quantity_per_package
  * @property int $price_cents
  * @property int $stock_quantity
+ * @property string|null $label_format
  * @property string|null $image_path
  * @property bool $is_active
  */
-#[Fillable(['sku', 'name', 'description', 'image_path', 'packaging_type', 'quantity_per_package', 'price_cents', 'stock_quantity', 'is_active'])]
+#[Fillable(['sku', 'name', 'description', 'image_path', 'packaging_type', 'label_format', 'quantity_per_package', 'price_cents', 'stock_quantity', 'is_active'])]
 class Product extends Model
 {
     /** @use HasFactory<ProductFactory> */
