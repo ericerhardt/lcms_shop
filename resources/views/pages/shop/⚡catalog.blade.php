@@ -112,7 +112,13 @@ new #[Title('Bulk labels for package printing')] #[Layout('layouts::shop')] clas
 <div>
     {{-- Hero --}}
     <section class="mx-auto max-w-7xl px-6 pt-8 lg:px-8" data-test="hero">
-        <div class="rounded-[2.5rem] bg-[#112336] px-8 py-12 text-white shadow-xl sm:px-16 sm:py-16">
+        <div class="relative overflow-hidden rounded-[2.5rem] bg-[#112336] px-8 py-12 text-white shadow-xl sm:px-16 sm:py-16">
+            <div class="pointer-events-none absolute right-4 top-8 hidden -rotate-[20deg] text-right font-bold italic leading-relaxed text-emerald-400 sm:block sm:right-8 sm:top-12 sm:text-lg md:right-12 md:text-xl lg:text-2xl">
+                <p>{{ __('UPS ground shipping free') }}</p>
+                <p>{{ __('No Processing fee') }}</p>
+                <p>{{ __('No Credit Card fee') }}</p>
+                <p>{{ __('Create Account and Save') }}</p>
+            </div>
             <h1 class="max-w-4xl text-3xl font-extrabold uppercase tracking-tight sm:text-5xl">
                 {{ __('Business labels. Local service. Better value.') }}
             </h1>
