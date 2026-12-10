@@ -168,7 +168,7 @@ new #[Title('Bulk labels for package printing')] #[Layout('layouts::shop')] clas
                 <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" placeholder="{{ __('Search SKU, name or details') }}" clearable class="sm:w-72" />
                 @if (count($this->transferTypeOptions))
                     <flux:select wire:model.live="transferType" class="sm:w-52">
-                        <flux:select.option value="">{{ __('All transfer types') }}</flux:select.option>
+                        <flux:select.option value="">{{ __('All Thermal types') }}</flux:select.option>
                         @foreach ($this->transferTypeOptions as $type)
                             <flux:select.option :value="$type">{{ $type }}</flux:select.option>
                         @endforeach
