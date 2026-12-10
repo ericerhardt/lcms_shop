@@ -190,7 +190,7 @@ new #[Title('Item')] class extends Component {
                 </flux:select>
                 <flux:input wire:model="label_format" :label="__('Label format')" description='e.g. 1" Core, 3" Core, Fan Fold' />
                 <flux:input wire:model="transfer_type" :label="__('Transfer type')" :description="__('e.g. Direct Thermal, Thermal Transfer')" />
-                <flux:input wire:model="quantity_per_package" type="number" min="1" :label="__('Quantity per package')" required />
+                <flux:input wire:model="quantity_per_package" type="number" min="1" :label="__('Quantity per package')" :description="__('Items per box, roll or pallet')" required />
                 <flux:input wire:model="price" type="number" step="0.01" min="0" :label="__('Price per package (USD)')" required />
                 <flux:input wire:model="stock_quantity" type="number" min="0" :label="__('Packages in stock')" required />
             </div>
