@@ -5,6 +5,7 @@ use App\Models\Order;
 use App\Models\ShippingMethod;
 use App\Services\Cart;
 use App\Services\CheckoutTotals;
+use App\Services\StoreSettings;
 use App\Services\StripeCheckout;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Arr;
@@ -45,7 +46,9 @@ new #[Title('Checkout')] #[Layout('layouts::shop')] class extends Component {
             $this->name = $user->name;
         }
 
-        $this->shipping_method_id = $this->shippingMethods->first()?->id;
+        if (! $this->standardShipping) {
+            $this->shipping_method_id = $this->shippingMethods->first()?->id;
+        }
     }
 
     /**
@@ -55,6 +58,18 @@ new #[Title('Checkout')] #[Layout('layouts::shop')] class extends Component {
     public function shippingMethods(): Collection
     {
         return ShippingMethod::query()->active()->ordered()->get();
+    }
+
+    #[Computed]
+    public function standardShipping(): bool
+    {
+        return app(StoreSettings::class)->standardShippingEnabled();
+    }
+
+    #[Computed]
+    public function standardShippingMessage(): string
+    {
+        return app(StoreSettings::class)->standardShippingMessage();
     }
 
     /**
@@ -75,7 +90,7 @@ new #[Title('Checkout')] #[Layout('layouts::shop')] class extends Component {
             'state' => ['required', 'string', 'max:100'],
             'postal_code' => ['required', 'string', 'max:20'],
             'country' => ['required', 'string', 'size:2'],
-            'shipping_method_id' => $this->shippingMethods->isEmpty()
+            'shipping_method_id' => $this->standardShipping || $this->shippingMethods->isEmpty()
                 ? ['nullable']
                 : ['required', Rule::in($this->shippingMethods->pluck('id')->all())],
         ], [
@@ -97,7 +112,7 @@ new #[Title('Checkout')] #[Layout('layouts::shop')] class extends Component {
             return;
         }
 
-        $shipping = $this->shippingMethods->firstWhere('id', $this->shipping_method_id);
+        $shipping = $this->standardShipping ? null : $this->shippingMethods->firstWhere('id', $this->shipping_method_id);
         $amounts = Arr::except($totals->calculate($lines->sum('total_cents'), $shipping), 'total_cents');
 
         $order = DB::transaction(function () use ($validated, $lines, $amounts): Order {
@@ -146,7 +161,7 @@ new #[Title('Checkout')] #[Layout('layouts::shop')] class extends Component {
     public function with(): array
     {
         $lines = app(Cart::class)->lines();
-        $shipping = $this->shippingMethods->firstWhere('id', $this->shipping_method_id);
+        $shipping = $this->standardShipping ? null : $this->shippingMethods->firstWhere('id', $this->shipping_method_id);
 
         return [
             'lines' => $lines,
@@ -195,7 +210,14 @@ new #[Title('Checkout')] #[Layout('layouts::shop')] class extends Component {
                 <flux:input wire:model="country" :label="__('Country (2-letter code)')" required maxlength="2" class="sm:w-40" autocomplete="country" />
             </fieldset>
 
-            @if ($this->shippingMethods->isNotEmpty())
+            @if ($this->standardShipping)
+                <fieldset class="space-y-4">
+                    <flux:heading>{{ __('Shipping') }}</flux:heading>
+                    <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300" data-test="standard-shipping-message">
+                        {{ $this->standardShippingMessage }}
+                    </div>
+                </fieldset>
+            @elseif ($this->shippingMethods->isNotEmpty())
                 <fieldset class="space-y-4">
                     <flux:heading>{{ __('Shipping method') }}</flux:heading>
                     <flux:select wire:model.live="shipping_method_id" :label="__('How should we ship it?')" data-test="shipping-method">

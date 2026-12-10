@@ -21,6 +21,8 @@ class StoreSettings
             'store_name' => (string) config('app.name'),
             'contact_email' => '',
             'order_copy_emails' => '',
+            'standard_shipping_enabled' => '0',
+            'standard_shipping_message' => 'Free UPS Ground shipping on all orders.',
             'tax_enabled' => '0',
             'tax_rate' => '0',
             'tax_label' => 'Sales tax',
@@ -84,6 +86,16 @@ class StoreSettings
     public function copyRecipients(): array
     {
         return static::splitEmails($this->get('order_copy_emails'));
+    }
+
+    public function standardShippingEnabled(): bool
+    {
+        return $this->get('standard_shipping_enabled') === '1';
+    }
+
+    public function standardShippingMessage(): string
+    {
+        return $this->get('standard_shipping_message');
     }
 
     public function taxEnabled(): bool

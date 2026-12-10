@@ -11,6 +11,9 @@ new #[Title('Store settings')] class extends Component {
     public string $contact_email = '';
     public string $order_copy_emails = '';
 
+    public bool $standard_shipping_enabled = false;
+    public string $standard_shipping_message = '';
+
     public bool $tax_enabled = false;
     public string $tax_rate = '0';
     public string $tax_label = '';
@@ -27,6 +30,8 @@ new #[Title('Store settings')] class extends Component {
         $this->store_name = $values['store_name'];
         $this->contact_email = $values['contact_email'];
         $this->order_copy_emails = $values['order_copy_emails'];
+        $this->standard_shipping_enabled = $values['standard_shipping_enabled'] === '1';
+        $this->standard_shipping_message = $values['standard_shipping_message'];
         $this->tax_enabled = $values['tax_enabled'] === '1';
         $this->tax_rate = $values['tax_rate'];
         $this->tax_label = $values['tax_label'];
@@ -50,6 +55,8 @@ new #[Title('Store settings')] class extends Component {
                     }
                 }
             }],
+            'standard_shipping_enabled' => ['boolean'],
+            'standard_shipping_message' => ['nullable', 'string', 'max:500'],
             'tax_enabled' => ['boolean'],
             'tax_rate' => ['required', 'numeric', 'min:0', 'max:30'],
             'tax_label' => ['required', 'string', 'max:50'],
@@ -86,6 +93,16 @@ new #[Title('Store settings')] class extends Component {
                 :description="__('The customer gets the confirmation and these addresses are copied on it. Separate several with commas.')"
                 placeholder="orders@yourcompany.com, owner@yourcompany.com"
             />
+        </div>
+
+        <div class="space-y-4">
+            <flux:heading>{{ __('Shipping') }}</flux:heading>
+            <flux:switch wire:model.live="standard_shipping_enabled" :label="__('Use Standard Shipping')" />
+            <flux:text size="sm">{{ __('When enabled, the shipping method dropdown is hidden at checkout and the message below is shown instead. No shipping cost is added to orders.') }}</flux:text>
+
+            @if ($standard_shipping_enabled)
+                <flux:textarea wire:model="standard_shipping_message" :label="__('Message shown at checkout')" rows="2" />
+            @endif
         </div>
 
         <div class="space-y-4">
