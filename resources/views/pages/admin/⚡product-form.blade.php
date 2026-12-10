@@ -22,6 +22,7 @@ new #[Title('Item')] class extends Component {
     public string $description = '';
     public string $packaging_type = 'box';
     public string $label_format = '';
+    public string $transfer_type = '';
     public int|string $quantity_per_package = 1;
     public string $price = '';
     public int|string $stock_quantity = 0;
@@ -47,6 +48,7 @@ new #[Title('Item')] class extends Component {
             $this->description = $product->description ?? '';
             $this->packaging_type = $product->packaging_type->value;
             $this->label_format = $product->label_format ?? '';
+            $this->transfer_type = $product->transfer_type ?? '';
             $this->quantity_per_package = $product->quantity_per_package;
             $this->price = number_format($product->price_cents / 100, 2, '.', '');
             $this->stock_quantity = $product->stock_quantity;
@@ -85,6 +87,7 @@ new #[Title('Item')] class extends Component {
             'description' => ['nullable', 'string', 'max:5000'],
             'packaging_type' => ['required', Rule::enum(PackagingType::class)],
             'label_format' => ['nullable', 'string', 'max:50'],
+            'transfer_type' => ['nullable', 'string', 'max:50'],
             'quantity_per_package' => ['required', 'integer', 'min:1'],
             'price' => ['required', 'numeric', 'min:0', 'max:9999999'],
             'stock_quantity' => ['required', 'integer', 'min:0'],
@@ -109,6 +112,7 @@ new #[Title('Item')] class extends Component {
             'description' => $validated['description'] ?: null,
             'packaging_type' => $validated['packaging_type'],
             'label_format' => $validated['label_format'] ?: null,
+            'transfer_type' => $validated['transfer_type'] ?: null,
             'quantity_per_package' => (int) $validated['quantity_per_package'],
             'price_cents' => (int) round(((float) $validated['price']) * 100),
             'stock_quantity' => (int) $validated['stock_quantity'],
@@ -185,6 +189,7 @@ new #[Title('Item')] class extends Component {
                     @endforeach
                 </flux:select>
                 <flux:input wire:model="label_format" :label="__('Label format')" description='e.g. 1" Core, 3" Core, Fan Fold' />
+                <flux:input wire:model="transfer_type" :label="__('Transfer type')" :description="__('e.g. Direct Thermal, Thermal Transfer')" />
                 <flux:input wire:model="quantity_per_package" type="number" min="1" :label="__('Quantity per package')" required />
                 <flux:input wire:model="price" type="number" step="0.01" min="0" :label="__('Price per package (USD)')" required />
                 <flux:input wire:model="stock_quantity" type="number" min="0" :label="__('Packages in stock')" required />

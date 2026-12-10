@@ -36,14 +36,14 @@ test('the catalog search also matches custom field values', function () {
         ->assertDontSee($other->name);
 });
 
-test('the catalog can be filtered by packaging type', function () {
-    $box = Product::factory()->create(['packaging_type' => 'box', 'name' => 'Boxed Item']);
-    $roll = Product::factory()->create(['packaging_type' => 'roll', 'name' => 'Rolled Item']);
+test('the catalog can be filtered by transfer type', function () {
+    $direct = Product::factory()->create(['transfer_type' => 'Direct Thermal', 'name' => 'Direct Item']);
+    $thermal = Product::factory()->create(['transfer_type' => 'Thermal Transfer', 'name' => 'Transfer Item']);
 
     Livewire::test('pages::shop.catalog')
-        ->set('packaging', 'roll')
-        ->assertSee($roll->name)
-        ->assertDontSee($box->name);
+        ->set('transferType', 'Direct Thermal')
+        ->assertSee($direct->name)
+        ->assertDontSee($thermal->name);
 });
 
 test('adding an item puts one package in the cart and notifies the cart badge', function () {

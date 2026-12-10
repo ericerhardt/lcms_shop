@@ -83,6 +83,12 @@ new #[Layout('layouts::shop')] class extends Component {
                         <dd class="font-medium">{{ $product->label_format }}</dd>
                     </div>
                 @endif
+                @if ($product->transfer_type)
+                    <div class="flex justify-between px-4 py-2.5">
+                        <dt class="text-zinc-500">{{ __('Transfer type') }}</dt>
+                        <dd class="font-medium">{{ $product->transfer_type }}</dd>
+                    </div>
+                @endif
                 @foreach ($product->customFields->filter(fn ($field) => filled($field->pivot->value)) as $field)
                     <div class="flex justify-between px-4 py-2.5">
                         <dt class="text-zinc-500">{{ $field->name }}</dt>

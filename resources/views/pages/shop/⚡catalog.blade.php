@@ -1,6 +1,5 @@
 <?php
 
-use App\Enums\PackagingType;
 use App\Models\Product;
 use App\Services\Cart;
 use Flux\Flux;
@@ -19,23 +18,23 @@ new #[Title('Bulk labels for package printing')] #[Layout('layouts::shop')] clas
     #[Url(as: 'q')]
     public string $search = '';
 
-    #[Url]
-    public string $packaging = '';
-
     #[Url(as: 'format')]
     public string $labelFormat = '';
+
+    #[Url(as: 'transfer')]
+    public string $transferType = '';
 
     public function updatedSearch(): void
     {
         $this->resetPage();
     }
 
-    public function updatedPackaging(): void
+    public function updatedLabelFormat(): void
     {
         $this->resetPage();
     }
 
-    public function updatedLabelFormat(): void
+    public function updatedTransferType(): void
     {
         $this->resetPage();
     }
@@ -51,8 +50,8 @@ new #[Title('Bulk labels for package printing')] #[Layout('layouts::shop')] clas
         return Product::query()
             ->active()
             ->with('customFields')
-            ->when($this->packaging !== '', fn ($query) => $query->where('packaging_type', $this->packaging))
             ->when($this->labelFormat !== '', fn ($query) => $query->where('label_format', $this->labelFormat))
+            ->when($this->transferType !== '', fn ($query) => $query->where('transfer_type', $this->transferType))
             ->when(trim($this->search) !== '', fn ($query) => $query->where(function ($query) use ($term) {
                 $query->whereRaw('lower(sku) like ?', [$term])
                     ->orWhereRaw('lower(name) like ?', [$term])
@@ -61,17 +60,6 @@ new #[Title('Bulk labels for package printing')] #[Layout('layouts::shop')] clas
             }))
             ->orderBy('name')
             ->paginate(12);
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    #[Computed]
-    public function packagingOptions(): array
-    {
-        $inUse = Product::query()->active()->distinct()->pluck('packaging_type')->map->value->all();
-
-        return collect(PackagingType::options())->only($inUse)->all();
     }
 
     /**
@@ -86,6 +74,21 @@ new #[Title('Bulk labels for package printing')] #[Layout('layouts::shop')] clas
             ->distinct()
             ->orderBy('label_format')
             ->pluck('label_format')
+            ->all();
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    #[Computed]
+    public function transferTypeOptions(): array
+    {
+        return Product::query()
+            ->active()
+            ->whereNotNull('transfer_type')
+            ->distinct()
+            ->orderBy('transfer_type')
+            ->pluck('transfer_type')
             ->all();
     }
 
@@ -163,12 +166,14 @@ new #[Title('Bulk labels for package printing')] #[Layout('layouts::shop')] clas
 
             <div class="flex flex-col gap-3 sm:flex-row">
                 <flux:input wire:model.live.debounce.300ms="search" icon="magnifying-glass" placeholder="{{ __('Search SKU, name or details') }}" clearable class="sm:w-72" />
-                <flux:select wire:model.live="packaging" class="sm:w-44">
-                    <flux:select.option value="">{{ __('All packaging') }}</flux:select.option>
-                    @foreach ($this->packagingOptions as $value => $label)
-                        <flux:select.option :value="$value">{{ $label }}</flux:select.option>
-                    @endforeach
-                </flux:select>
+                @if (count($this->transferTypeOptions))
+                    <flux:select wire:model.live="transferType" class="sm:w-52">
+                        <flux:select.option value="">{{ __('All transfer types') }}</flux:select.option>
+                        @foreach ($this->transferTypeOptions as $type)
+                            <flux:select.option :value="$type">{{ $type }}</flux:select.option>
+                        @endforeach
+                    </flux:select>
+                @endif
                 @if (count($this->labelFormatOptions))
                     <flux:select wire:model.live="labelFormat" class="sm:w-52">
                         <flux:select.option value="">{{ __('All label formats') }}</flux:select.option>
@@ -206,6 +211,9 @@ new #[Title('Bulk labels for package printing')] #[Layout('layouts::shop')] clas
                                 <flux:badge size="sm">{{ $product->packageLabel() }}</flux:badge>
                                 @if ($product->label_format)
                                     <flux:badge size="sm" color="sky">{{ $product->label_format }}</flux:badge>
+                                @endif
+                                @if ($product->transfer_type)
+                                    <flux:badge size="sm" color="violet">{{ $product->transfer_type }}</flux:badge>
                                 @endif
                                 @foreach ($product->customFields->filter(fn ($field) => filled($field->pivot->value))->take(2) as $field)
                                     <flux:badge size="sm" color="zinc">{{ $field->name }}: {{ $field->pivot->value }}</flux:badge>
