@@ -63,7 +63,10 @@
         <footer class="border-t border-zinc-200 py-8 dark:border-zinc-700">
             <div class="mx-auto flex max-w-7xl flex-col gap-2 px-6 text-sm text-zinc-500 sm:flex-row sm:items-center sm:justify-between lg:px-8">
                 <span>&copy; {{ now()->year }} LCM Solutions | B2B Retail Site</span>
-                <span>{{ __('Got Questions? Call') }} <a href="tel:+18176637540" class="underline hover:text-zinc-700 dark:hover:text-zinc-300">(817) 663-7540</a>.</span>
+                <div class="flex flex-wrap gap-x-4 gap-y-1">
+                    <a href="{{ route('policies') }}" wire:navigate class="underline hover:text-zinc-700 dark:hover:text-zinc-300">{{ __('Store policies') }}</a>
+                    <span>{{ __('Got Questions? Call') }} <a href="tel:+18176637540" class="underline hover:text-zinc-700 dark:hover:text-zinc-300">(817) 663-7540</a>.</span>
+                </div>
             </div>
         </footer>
 

@@ -10,6 +10,7 @@ Route::livewire('/', 'pages::shop.catalog')->name('home');
 Route::livewire('products/{product}', 'pages::shop.product')->name('products.show');
 Route::livewire('volume-pricing', 'pages::shop.volume-pricing')->name('volume-pricing');
 Route::livewire('cart', 'pages::shop.cart')->name('cart');
+Route::livewire('policies', 'pages::shop.policies')->name('policies');
 Route::livewire('checkout', 'pages::shop.checkout')->name('checkout');
 Route::get('checkout/success', [CheckoutReturnController::class, 'success'])->name('checkout.success');
 Route::post('stripe/webhook', StripeWebhookController::class)->name('stripe.webhook');

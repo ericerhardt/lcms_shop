@@ -274,6 +274,12 @@ new #[Title('Checkout')] #[Layout('layouts::shop')] class extends Component {
                 </div>
             </dl>
             <flux:link :href="route('cart')" class="mt-4 inline-block text-sm" wire:navigate>{{ __('Edit cart') }}</flux:link>
+
+            <div class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-center dark:border-amber-600 dark:bg-amber-900/30">
+                <a href="{{ route('policies') }}" target="_blank" class="font-semibold text-amber-800 underline hover:text-amber-900 dark:text-amber-300 dark:hover:text-amber-200">
+                    {{ __('Review store policies') }}
+                </a>
+            </div>
         </aside>
     </div>
 </div>
