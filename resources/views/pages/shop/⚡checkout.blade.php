@@ -214,7 +214,7 @@ new #[Title('Checkout')] #[Layout('layouts::shop')] class extends Component {
                 <fieldset class="space-y-4">
                     <flux:heading>{{ __('Shipping') }}</flux:heading>
                     <div class="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800 dark:border-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300" data-test="standard-shipping-message">
-                        {{ $this->standardShippingMessage }}
+                        {!! $this->standardShippingMessage !!}
                     </div>
                 </fieldset>
             @elseif ($this->shippingMethods->isNotEmpty())

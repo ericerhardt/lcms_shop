@@ -63,7 +63,7 @@ new #[Title('Store settings')] class extends Component {
             'tax_on_shipping' => ['boolean'],
             'email_subject' => ['required', 'string', 'max:200'],
             'email_intro' => ['required', 'string', 'max:2000'],
-            'email_footer' => ['nullable', 'string', 'max:1000'],
+            'email_footer' => ['nullable', 'string', 'max:10000'],
         ]);
 
         $settings->save($validated);
