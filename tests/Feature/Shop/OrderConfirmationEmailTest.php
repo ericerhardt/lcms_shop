@@ -165,7 +165,7 @@ test('an admin can send the confirmation again from the orders page', function (
 
     Livewire::actingAs($admin)
         ->test('pages::admin.orders')
-        ->assertSee('Send again')
+        ->assertSee('Resend confirmation')
         ->call('resendConfirmation', $order->id);
 
     Mail::assertSent(OrderConfirmation::class, 2);

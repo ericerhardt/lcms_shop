@@ -30,6 +30,9 @@ use Illuminate\Support\Str;
  * @property numeric-string|float $tax_rate
  * @property int $tax_cents
  * @property Carbon|null $confirmation_sent_at
+ * @property Carbon|null $processing_sent_at
+ * @property Carbon|null $shipped_sent_at
+ * @property string|null $tracking_number
  * @property string|null $stripe_session_id
  * @property string|null $stripe_payment_intent_id
  */
@@ -38,6 +41,7 @@ use Illuminate\Support\Str;
     'address_line1', 'address_line2', 'city', 'state', 'postal_code', 'country',
     'subtotal_cents', 'shipping_carrier', 'shipping_timeframe', 'shipping_cents',
     'tax_label', 'tax_rate', 'tax_cents',
+    'tracking_number',
     'stripe_session_id', 'stripe_payment_intent_id', 'paid_at',
 ])]
 class Order extends Model
@@ -61,6 +65,8 @@ class Order extends Model
             'status' => OrderStatus::class,
             'paid_at' => 'datetime',
             'confirmation_sent_at' => 'datetime',
+            'processing_sent_at' => 'datetime',
+            'shipped_sent_at' => 'datetime',
             'tax_rate' => 'decimal:3',
         ];
     }
