@@ -31,7 +31,7 @@ new #[Title('Orders')] class extends Component {
 
     public function resendConfirmation(int $orderId, OrderNotifier $notifier): void
     {
-        $order = Order::where('status', OrderStatus::Paid)->findOrFail($orderId);
+        $order = Order::whereIn('status', [OrderStatus::Paid, OrderStatus::Processing, OrderStatus::Shipped])->findOrFail($orderId);
 
         if ($notifier->sendConfirmation($order, force: true)) {
             Flux::toast(text: __('Confirmation email sent to :email.', ['email' => $order->email]), variant: 'success');
@@ -42,7 +42,7 @@ new #[Title('Orders')] class extends Component {
 
     public function sendProcessing(int $orderId): void
     {
-        $order = Order::where('status', OrderStatus::Paid)->findOrFail($orderId);
+        $order = Order::whereIn('status', [OrderStatus::Paid, OrderStatus::Processing])->findOrFail($orderId);
         $settings = app(StoreSettings::class);
 
         try {
@@ -56,7 +56,7 @@ new #[Title('Orders')] class extends Component {
             }
             $mail->send(new OrderProcessing($order));
 
-            $order->update(['processing_sent_at' => now()]);
+            $order->update(['processing_sent_at' => now(), 'status' => OrderStatus::Processing]);
             Flux::toast(text: __('Processing email sent to :email.', ['email' => $order->email]), variant: 'success');
         } catch (\Throwable $e) {
             report($e);
@@ -66,7 +66,7 @@ new #[Title('Orders')] class extends Component {
 
     public function openShippingModal(int $orderId): void
     {
-        $order = Order::where('status', OrderStatus::Paid)->findOrFail($orderId);
+        $order = Order::whereIn('status', [OrderStatus::Paid, OrderStatus::Processing, OrderStatus::Shipped])->findOrFail($orderId);
         $this->shippingOrderId = $order->id;
         $this->trackingNumber = $order->tracking_number ?? '';
 
@@ -79,7 +79,7 @@ new #[Title('Orders')] class extends Component {
             'trackingNumber' => ['required', 'string', 'max:100'],
         ]);
 
-        $order = Order::where('status', OrderStatus::Paid)->findOrFail($this->shippingOrderId);
+        $order = Order::whereIn('status', [OrderStatus::Paid, OrderStatus::Processing, OrderStatus::Shipped])->findOrFail($this->shippingOrderId);
         $settings = app(StoreSettings::class);
 
         $order->update([
@@ -97,7 +97,7 @@ new #[Title('Orders')] class extends Component {
             }
             $mail->send(new OrderShipped($order->fresh()));
 
-            $order->update(['shipped_sent_at' => now()]);
+            $order->update(['shipped_sent_at' => now(), 'status' => OrderStatus::Shipped]);
             Flux::toast(text: __('Shipped email sent to :email.', ['email' => $order->email]), variant: 'success');
         } catch (\Throwable $e) {
             report($e);
@@ -191,7 +191,7 @@ new #[Title('Orders')] class extends Component {
                         </div>
                     @endif
 
-                    @if ($order->status === \App\Enums\OrderStatus::Paid)
+                    @if (in_array($order->status, [\App\Enums\OrderStatus::Paid, \App\Enums\OrderStatus::Processing, \App\Enums\OrderStatus::Shipped]))
                         <div class="space-y-3 border-t border-zinc-200 pt-4 dark:border-zinc-700 md:col-span-2">
                             {{-- Email status --}}
                             <div class="space-y-1 text-sm text-zinc-500">
