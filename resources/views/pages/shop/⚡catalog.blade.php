@@ -113,7 +113,8 @@ new #[Title('Bulk labels for package printing')] #[Layout('layouts::shop')] clas
     {{-- Hero --}}
     <section class="mx-auto max-w-7xl px-6 pt-8 lg:px-8" data-test="hero">
         <div class="relative overflow-hidden rounded-[2.5rem] bg-[#112336] px-8 py-12 text-white shadow-xl sm:px-16 sm:py-16">
-            <div class="pointer-events-none absolute right-4 top-8 hidden -rotate-[20deg] text-right font-bold italic leading-relaxed text-emerald-400 sm:block sm:right-8 sm:top-12 sm:text-lg md:right-12 md:text-xl lg:text-2xl">
+            {{-- Desktop: rotated overlay --}}
+            <div class="pointer-events-none absolute right-8 top-12 hidden -rotate-[20deg] text-right font-bold italic leading-relaxed text-emerald-400 sm:block sm:text-lg md:right-12 md:text-xl lg:text-2xl">
                 <p>{{ __('UPS ground shipping free') }}</p>
                 <p>{{ __('No Processing fee') }}</p>
                 <p>{{ __('No Credit Card fee') }}</p>
@@ -135,6 +136,14 @@ new #[Title('Bulk labels for package printing')] #[Layout('layouts::shop')] clas
                     {{ __('Request volume pricing') }}
                 </a>
             </div>
+
+            {{-- Mobile: stacked list --}}
+            <ul class="mt-8 space-y-1 text-sm font-bold italic text-emerald-400 sm:hidden">
+                <li>{{ __('✓ UPS ground shipping free') }}</li>
+                <li>{{ __('✓ No Processing fee') }}</li>
+                <li>{{ __('✓ No Credit Card fee') }}</li>
+                <li>{{ __('✓ Create Account and Save') }}</li>
+            </ul>
 
             <dl class="mt-12 grid gap-6 border-t border-white/15 pt-8 text-sm sm:grid-cols-3">
                 <div class="flex items-start gap-3">
